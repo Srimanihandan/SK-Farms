@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="config.js"></script>
+
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border: 1px solid #ccc; }
+  </style>
+</head>
+
+<body>
+
+<h2>Orders Dashboard</h2>
+
+<table id="orders">
+  <tr>
+    <th>Product</th>
+    <th>Qty</th>
+    <th>Phone</th>
+    <th>Payment ID</th>
+  </tr>
+</table>
+
+<script>
+const supabaseClient = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+
+async function loadOrders() {
+  const { data, error } = await supabaseClient
+    .from("orders")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    alert("Error loading orders");
+    return;
+  }
+
+  let rows = "";
+
+  data.forEach(o => {
+    rows += `
+      <tr>
+        <td>${o.product}</td>
+        <td>${o.quantity}</td>
+        <td>${o.phone}</td>
+        <td>${o.payment_id}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("orders").innerHTML += rows;
+}
+
+loadOrders();
+</script>
+
+</body>
+</html>

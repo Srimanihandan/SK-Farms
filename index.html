@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>SK Farms</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+  <script src="config.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #f5f0e8;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 400px;
+      margin: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+    }
+
+    button {
+      background: green;
+      color: white;
+      padding: 12px;
+      border: none;
+      width: 100%;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🌿 SK Farms</h1>
+<p>Fresh farm products directly to your home</p>
+
+<div class="card">
+  <h3>Order Now</h3>
+
+  <input id="product" placeholder="Milk / Eggs / Goat Meat">
+  <input id="qty" type="number" placeholder="Quantity">
+  <input id="phone" placeholder="Phone Number">
+
+  <button onclick="payNow()">Pay & Order</button>
+</div>
+
+<script>
+const supabaseClient = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+
+function payNow() {
+  const product = document.getElementById("product").value;
+  const qty = document.getElementById("qty").value;
+  const phone = document.getElementById("phone").value;
+
+  if (!product || !qty || !phone) {
+    alert("Fill all fields");
+    return;
+  }
+
+  const amount = qty * 5000; // ₹50 per unit
+
+  const options = {
+    key: CONFIG.RAZORPAY_KEY,
+    amount: amount,
+    currency: "INR",
+    name: "SK Farms",
+    description: product,
+    handler: function (response) {
+      saveOrder(product, qty, phone, response.razorpay_payment_id);
+    }
+  };
+
+  const rzp = new Razorpay(options);
+  rzp.open();
+}
+
+async function saveOrder(product, qty, phone, paymentId) {
+  const { error } = await supabaseClient
+    .from("orders")
+    .insert([{ product, quantity: qty, phone, payment_id: paymentId }]);
+
+  if (error) {
+    alert("Error saving order");
+  } else {
+    alert("Order placed successfully!");
+  }
+}
+</script>
+
+</body>
+</html>
